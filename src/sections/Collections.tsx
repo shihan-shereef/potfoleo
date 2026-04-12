@@ -8,84 +8,72 @@ gsap.registerPlugin(ScrollTrigger);
 const Collections = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
-  const stackRef = useRef<HTMLDivElement>(null);
   const cardsRef = useRef<HTMLDivElement[]>([]);
   const triggersRef = useRef<ScrollTrigger[]>([]);
 
   if (!collectionsConfig.headline && collectionsConfig.collections.length === 0) return null;
 
   useEffect(() => {
-    const section = sectionRef.current;
-    const header = headerRef.current;
-    const stack = stackRef.current;
     const cards = cardsRef.current.filter(Boolean);
+    if (!cards.length) return;
 
-    if (!section || !header || !stack || cards.length === 0) return;
-
-    // Header reveal
-    const headerEls = header.querySelectorAll('.reveal-header');
-    headerEls.forEach((el) => {
-      gsap.set(el, { opacity: 0, y: 30 });
-      const trigger = ScrollTrigger.create({
-        trigger: header,
-        start: 'top 80%',
-        onEnter: () => {
-          gsap.to(el, { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out' });
-        },
-      });
-      triggersRef.current.push(trigger);
-    });
-
-    // Stacking cards: each card pins and the NEXT card slides up over it
-    cards.forEach((card, i) => {
-      if (i === cards.length - 1) return; // last card doesn't need pinning
-
-      // Pin this card in place while the next card scrolls up to cover it
-      const trigger = ScrollTrigger.create({
-        trigger: card,
-        start: 'top top',
-        // Pin until the next card has fully covered this one
-        endTrigger: cards[i + 1],
-        end: 'top top',
-        pin: true,
-        pinSpacing: false,
-      });
-      triggersRef.current.push(trigger);
-
-      // Slight scale-down + dim as the next card covers this one
-      const dimTrigger = ScrollTrigger.create({
-        trigger: cards[i + 1],
-        start: 'top bottom',
-        end: 'top top',
-        scrub: 0.3,
-        onUpdate: (self) => {
-          const p = self.progress;
-          gsap.set(card, {
-            scale: 1 - p * 0.05,
-            filter: `brightness(${1 - p * 0.3})`,
-          });
-        },
-      });
-      triggersRef.current.push(dimTrigger);
-    });
-
-    // Text reveal inside each card
-    cards.forEach((card) => {
-      const textEls = card.querySelectorAll('.coll-text-el');
-      textEls.forEach((el, i) => {
+    // Header reveal (GSAP)
+    const header = headerRef.current;
+    if (header) {
+      const headerEls = header.querySelectorAll('.reveal-header');
+      headerEls.forEach((el) => {
         gsap.set(el, { opacity: 0, y: 30 });
+        const trigger = ScrollTrigger.create({
+          trigger: header,
+          start: 'top 80%',
+          onEnter: () => {
+            gsap.to(el, { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out' });
+          },
+        });
+        triggersRef.current.push(trigger);
+      });
+    }
+
+    // Scroll effects for cards (GSAP)
+    cards.forEach((card, i) => {
+      // Find the inner content and image for parallax/fade
+      const inner = card.querySelector('.card-inner');
+      const textEls = card.querySelectorAll('.coll-text-el');
+      
+      // Text reveal inside each card
+      textEls.forEach((el, index) => {
+        gsap.set(el, { opacity: 0, y: 20 });
         const trigger = ScrollTrigger.create({
           trigger: card,
           start: 'top 60%',
           onEnter: () => {
             gsap.to(el, {
               opacity: 1, y: 0, duration: 0.7,
-              delay: 0.15 + i * 0.08, ease: 'power3.out',
+              delay: 0.15 + index * 0.08, ease: 'power3.out',
             });
           },
         });
         triggersRef.current.push(trigger);
       });
+
+      // Scale down and dim as the NEXT card comes up
+      if (i < cards.length - 1) {
+        const trigger = ScrollTrigger.create({
+          trigger: cards[i + 1],
+          start: 'top bottom',
+          end: 'top top',
+          scrub: true,
+          onUpdate: (self) => {
+            const p = self.progress;
+            gsap.set(inner, {
+              scale: 1 - p * 0.05,
+              opacity: 1 - p * 0.4,
+              filter: `blur(${p * 4}px)`,
+            });
+          },
+        });
+        triggersRef.current.push(trigger);
+      }
     });
 
     return () => {
@@ -98,10 +86,10 @@ const Collections = () => {
     <section
       id="collections"
       ref={sectionRef}
-      className="relative w-full bg-[#f0f0f0]"
+      className="relative w-full bg-[#f0f0f0] pb-32"
     >
       {/* Section Header */}
-      <div ref={headerRef} className="max-w-7xl mx-auto pt-32 pb-8 px-8 lg:px-16">
+      <div ref={headerRef} className="max-w-7xl mx-auto pt-32 pb-12 px-8 lg:px-16">
         <p className="reveal-header museo-label text-[#1a1a1a]/40 mb-4">
           {collectionsConfig.label}
         </p>
@@ -111,71 +99,60 @@ const Collections = () => {
       </div>
 
       {/* Stacking Cards Container */}
-      <div ref={stackRef} className="relative">
+      <div className="relative">
         {collectionsConfig.collections.map((item, index) => (
           <div
             key={item.id}
             ref={(el) => {
               if (el) cardsRef.current[index] = el;
             }}
-            className="relative w-full min-h-screen bg-[#f0f0f0] will-change-transform"
+            className="sticky top-0 w-full h-screen overflow-hidden flex items-center justify-center bg-[#f0f0f0]"
             style={{ zIndex: index + 1 }}
           >
-            <div className="max-w-7xl mx-auto px-8 lg:px-16 py-16 lg:py-24 flex items-center min-h-screen">
-              <div
-                className={`grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center w-full ${
-                  index % 2 !== 0 ? 'lg:[direction:rtl]' : ''
-                }`}
-              >
-                {/* Image — 7 cols */}
+            <div className="card-inner w-full h-full flex items-center will-change-transform">
+              <div className="max-w-7xl mx-auto px-8 lg:px-16 w-full">
                 <div
-                  className={`lg:col-span-7 overflow-hidden ${
-                    index % 2 !== 0 ? 'lg:[direction:ltr]' : ''
+                  className={`grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center w-full ${
+                    index % 2 !== 0 ? 'lg:flex-row-reverse' : ''
                   }`}
+                  style={{ direction: index % 2 !== 0 ? 'rtl' : 'ltr' } as any}
                 >
-                  <img
-                    src={item.image}
-                    alt={item.title}
-                    className="w-full h-auto object-cover"
-                    style={{ aspectRatio: '16/10' }}
-                  />
-                </div>
+                  {/* Image — 7 cols */}
+                  <div className="lg:col-span-7 overflow-hidden rounded-xl shadow-2xl shadow-black/5" style={{ direction: 'ltr' }}>
+                    <img
+                      src={item.image}
+                      alt={item.title}
+                      className="w-full h-full object-cover transform hover:scale-105 transition-transform duration-1000"
+                      style={{ aspectRatio: '16/10' }}
+                    />
+                  </div>
 
-                {/* Text — 5 cols */}
-                <div
-                  className={`lg:col-span-5 ${
-                    index % 2 !== 0 ? 'lg:[direction:ltr]' : ''
-                  }`}
-                >
-                  <p className="coll-text-el museo-label text-[#1a1a1a]/30 mb-3">
-                    {item.year}
-                  </p>
-                  <h3 className="coll-text-el museo-headline text-[#1a1a1a] text-2xl md:text-3xl lg:text-5xl mb-4">
-                    {item.title}
-                  </h3>
-                  <p className="coll-text-el museo-body text-[#1a1a1a]/55 mb-8 max-w-md text-sm lg:text-base">
-                    {item.description}
-                  </p>
-                  {collectionsConfig.ctaText && (
-                    <a
-                      href={item.link || "#"}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      data-cursor="hover"
-                      className="coll-text-el inline-flex items-center gap-2 museo-label text-[#1a1a1a] border border-[#1a1a1a]/20 px-6 py-3 hover:bg-[#1a1a1a] hover:text-[#f0f0f0] transition-all duration-300 no-underline"
-                    >
-                      {collectionsConfig.ctaText}
-                      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-                        <path
-                          d="M1 7h12m0 0L8 2m5 5L8 12"
-                          stroke="currentColor"
-                          strokeWidth="1.5"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                    </a>
-                  )}
+                  {/* Text — 5 cols */}
+                  <div className="lg:col-span-5" style={{ direction: 'ltr' }}>
+                    <p className="coll-text-el museo-label text-[#1a1a1a]/30 mb-4 block">
+                      {item.year}
+                    </p>
+                    <h3 className="coll-text-el museo-headline text-[#1a1a1a] text-3xl md:text-5xl mb-6">
+                      {item.title}
+                    </h3>
+                    <p className="coll-text-el museo-body text-[#1a1a1a]/60 mb-8 max-w-md text-base lg:text-lg leading-relaxed">
+                      {item.description}
+                    </p>
+                    {collectionsConfig.ctaText && (
+                      <a
+                        href={item.link || "#"}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        data-cursor="hover"
+                        className="coll-text-el inline-flex items-center gap-3 museo-label text-[#1a1a1a] border-b border-[#1a1a1a]/20 pb-2 hover:border-[#1a1a1a] transition-all duration-300 no-underline"
+                      >
+                        {collectionsConfig.ctaText}
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                          <path d="M7 17L17 7M17 7H7M17 7V17" />
+                        </svg>
+                      </a>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
