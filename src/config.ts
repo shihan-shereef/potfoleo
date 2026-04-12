@@ -134,7 +134,7 @@ export const heroConfig: HeroConfig = {
   badge: "Bangalore, India",
   since: "Since 2023",
   email: "shihanshereef2@gmail.com",
-  heroImage: "/images/char-front.png",
+  heroImage: "/images/char-front.jpg",
   heroImageAlt: "Abdul Shihan - 3D Character",
   scrollText: "Scroll to explore",
   copyrightText: "© 2025 Abdul Shihan",
@@ -150,10 +150,10 @@ export const heroConfig: HeroConfig = {
     { label: "Instagram", href: "https://instagram.com" },
   ],
   characterImages: [
-    "/images/char-left.png",
-    "/images/char-front.png",
-    "/images/char-right.png",
-    "/images/char-side.png",
+    "/images/char-left.jpg",
+    "/images/char-front.jpg",
+    "/images/char-right.jpg",
+    "/images/char-side.jpg",
   ],
 };
 
@@ -252,7 +252,7 @@ export const collectionsConfig: CollectionsConfig = {
       title: "CrossFit Clean - Gym Management System",
       year: "2025",
       description: "A premium gym management system and landing page designed for CrossFit Tirur. Features a high-intensity aesthetic with mission-control dashboards, athlete rosters, and performance analytics. Built with a focus on industrial UI/UX and bold aesthetics.",
-      image: "/images/gym-project.png",
+      image: "/images/gym-project.jpg",
       link: "https://crossfit-clean.vercel.app/admin",
     },
   ],
@@ -262,7 +262,7 @@ export const testimonialsConfig: TestimonialsConfig = {
   quote: "The best way to predict the future is to create it. Every line of code, every AI model, and every project brings us closer to solving real-world problems. I believe in leveraging technology to make a meaningful impact.",
   authorName: "Abdul Shihan",
   authorTitle: "Full Stack Developer & AI Enthusiast",
-  authorImage: "/images/char-front.png",
+  authorImage: "/images/char-front.jpg",
 };
 
 export const visitConfig: VisitConfig = {
