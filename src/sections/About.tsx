@@ -44,8 +44,12 @@ const About = () => {
   const statsRef = useRef<HTMLDivElement>(null);
   const triggersRef = useRef<ScrollTrigger[]>([]);
   const [tapCount, setTapCount] = useState(0);
+  const [showGlow, setShowGlow] = useState(false);
 
   const playWow = () => {
+    setShowGlow(true);
+    setTimeout(() => setShowGlow(false), 800);
+    
     if (tapCount % 4 === 0) {
       const audio = new Audio('/audio/wow.mp3');
       audio.play().catch(err => console.error("Audio playback failed:", err));
@@ -227,6 +231,9 @@ const About = () => {
                 />
               </Canvas>
             </div>
+            
+            {/* Dynamic Interactive Glow */}
+            <div className={`absolute inset-0 pointer-events-none transition-opacity duration-700 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.15)_0%,transparent_70%)] ${showGlow ? 'opacity-100 scale-110' : 'opacity-0 scale-100'} transition-all`} />
           </div>
 
           <div className="md:col-span-7 md:pl-8">
