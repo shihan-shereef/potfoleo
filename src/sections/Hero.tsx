@@ -5,7 +5,7 @@ import { heroConfig } from '../config';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { useGLTF, OrbitControls, Center } from '@react-three/drei';
 import * as THREE from 'three';
-import LightRays from '../components/LightRays';
+// import LightRays from '../components/LightRays';
 
 const HeroModel = ({ url, rotationRef }: { url: string; rotationRef: React.MutableRefObject<number> }) => {
   const { scene } = useGLTF(url);
@@ -111,7 +111,8 @@ const Hero = () => {
       ref={sectionRef}
       className="relative h-screen w-full overflow-hidden bg-[#050505]"
     >
-      {/* Background Light Rays */}
+      {/* Background Light Rays disabled for GPU stability */}
+      {/* 
       <div className="absolute inset-0 z-0 pointer-events-none">
         <LightRays
           raysOrigin="top-center"
@@ -128,6 +129,7 @@ const Hero = () => {
           distortion={0}
         />
       </div>
+      */}
       
       {/* Dark overlay for contrast */}
       <div className="absolute inset-0 bg-black/40 pointer-events-none z-[1]" />

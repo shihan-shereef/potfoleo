@@ -147,7 +147,7 @@ function App() {
         </div>
       </div>
 
-      <div ref={mainRef} className="relative">
+      <div ref={mainRef} className="relative opacity-1">
         {/* Hero Section */}
         <div id="hero-section">
           <Hero />
