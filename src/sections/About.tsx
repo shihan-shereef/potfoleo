@@ -210,8 +210,18 @@ const About = () => {
             onClick={playWow}
           >
             <div className="absolute inset-0 z-10 w-full h-full">
-              <Canvas camera={{ position: [0, 2, 12], fov: 45 }} gl={{ alpha: true, antialias: true }} shadows>
-                <Suspense fallback={null}>
+              <Canvas 
+                camera={{ position: [0, 2, 12], fov: 45 }} 
+                gl={{ 
+                  alpha: true, 
+                  antialias: false, 
+                  powerPreference: 'high-performance',
+                  stencil: false,
+                  depth: true
+                }} 
+                shadows
+              >
+                <Suspense fallback={<div className="absolute inset-0 flex items-center justify-center text-white/30 text-[10px] museo-label uppercase tracking-widest">Preparing Avatar...</div>}>
                   <Stage environment="city" intensity={0.6} adjustCamera={1.2} shadows={{ type: 'contact', opacity: 0.5, blur: 3 }}>
                     <group position={[0, -1, 0]}>
                       <Center scale={0.4}>

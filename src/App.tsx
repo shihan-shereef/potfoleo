@@ -50,6 +50,11 @@ function App() {
         onComplete: () => setIsLoading(false)
       });
 
+      // Safety Valve: Force reveal after 4 seconds regardless of animation state
+      const timer = setTimeout(() => {
+        setIsLoading(false);
+      }, 4000);
+
       tl.to('.loader-text', {
         opacity: 1,
         y: 0,
@@ -66,7 +71,8 @@ function App() {
         yPercent: -100,
         duration: 1.2,
         ease: 'expo.inOut',
-        delay: 0.5
+        delay: 0.5,
+        onComplete: () => clearTimeout(timer)
       })
       .from(mainRef.current, {
         opacity: 0,

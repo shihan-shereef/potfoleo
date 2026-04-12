@@ -183,8 +183,17 @@ const Hero = () => {
 
           {/* Oversized absolute canvas to allow the 3D model to render outside the original box without masking cuts */}
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[150%] h-[150%] cursor-grab active:cursor-grabbing pointer-events-auto">
-            <Suspense fallback={<div className="absolute inset-0 flex flex-col items-center justify-center text-white/50 text-sm museo-label animate-pulse gap-2"><span>Loading Model...</span></div>}>
-              <Canvas camera={{ position: [0, 0, 5], fov: 45 }} gl={{ alpha: true }}>
+            <Suspense fallback={<div className="absolute inset-0 flex flex-col items-center justify-center text-white/30 text-[10px] museo-label tracking-widest uppercase"><span>Initialising 3D Scene...</span></div>}>
+              <Canvas 
+                camera={{ position: [0, 0, 5], fov: 45 }} 
+                gl={{ 
+                  alpha: true, 
+                  antialias: false, 
+                  powerPreference: 'high-performance',
+                  stencil: false,
+                  depth: true
+                }}
+              >
                 <ambientLight intensity={1} />
                 <HeroModel url="/models/teddy.glb" rotationRef={modelRotationRef} />
                 <OrbitControls enableZoom={false} enablePan={false} maxPolarAngle={Math.PI / 2 + 0.2} minPolarAngle={Math.PI / 2 - 0.2} />
