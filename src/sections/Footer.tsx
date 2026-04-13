@@ -17,14 +17,14 @@ const Footer = () => {
   if (!footerConfig.brandName) return null;
 
   return (
-    <footer className="relative w-full bg-[#8c8c91] overflow-hidden">
+    <footer className="relative w-full bg-[#050505] overflow-hidden">
       {/* Curved Marquee Section */}
       {footerConfig.marqueeText && (
         <div className="overflow-hidden border-t border-white/10 py-20">
           <CurvedLoop 
             marqueeText={footerConfig.marqueeText}
             speed={2}
-            curveAmount={0}
+            curveAmount={200}
             interactive={true}
             className="museo-headline text-[8vw] fill-white/90"
           />

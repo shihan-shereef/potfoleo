@@ -10,6 +10,9 @@ import { siteConfig, heroConfig } from './config';
 import useLenis from './hooks/useLenis';
 import useCustomCursor from './hooks/useCustomCursor';
 
+// Components
+import ErrorBoundary from './components/ErrorBoundary';
+
 // Sections
 import Hero from './sections/Hero';
 import About from './sections/About';
@@ -21,10 +24,26 @@ import Footer from './sections/Footer';
 
 gsap.registerPlugin(ScrollTrigger);
 
-function App() {
+function AppContent() {
   const mainRef = useRef<HTMLDivElement>(null);
+
+    // Remove background transitions as the site is now full dark mode
+
+  return (
+    <div ref={mainRef} className="relative opacity-1">
+      <ErrorBoundary name="Hero Section"><div id="hero-section"><Hero /></div></ErrorBoundary>
+      <ErrorBoundary name="About Section"><About /></ErrorBoundary>
+      <ErrorBoundary name="Exhibitions Section"><Exhibitions /></ErrorBoundary>
+      <ErrorBoundary name="Collections Section"><Collections /></ErrorBoundary>
+      <ErrorBoundary name="Testimonials Section"><div id="testimonials-section"><Testimonials /></div></ErrorBoundary>
+      <ErrorBoundary name="Visit Section"><Visit /></ErrorBoundary>
+      <ErrorBoundary name="Footer Section"><div id="footer-section"><Footer /></div></ErrorBoundary>
+    </div>
+  );
+}
+
+function App() {
   const loaderRef = useRef<HTMLDivElement>(null);
-  const triggersRef = useRef<ScrollTrigger[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   // Initialize smooth scroll
@@ -73,61 +92,11 @@ function App() {
         ease: 'expo.inOut',
         delay: 0.5,
         onComplete: () => clearTimeout(timer)
-      })
-      .from(mainRef.current, {
-        opacity: 0,
-        scale: 1.05,
-        duration: 1.5,
-        ease: 'expo.out'
-      }, '-=0.8');
+      });
     });
 
     return () => ctx.revert();
   }, []);
-
-  useEffect(() => {
-    // Background color transitions based on sections
-    const sections = [
-      { selector: '#hero-section', color: '#8c8c91' },
-      { selector: '#about', color: '#050505' },
-      { selector: '#exhibitions', color: '#050505' },
-      { selector: '#collections', color: '#f0f0f0' },
-      { selector: '#testimonials-section', color: '#8c8c91' },
-      { selector: '#contact', color: '#050505' },
-      { selector: '#footer-section', color: '#8c8c91' },
-    ];
-
-    sections.forEach(({ selector, color }) => {
-      const el = document.querySelector(selector);
-      if (!el) return;
-
-      const trigger = ScrollTrigger.create({
-        trigger: el,
-        start: 'top 60%',
-        end: 'bottom 40%',
-        onEnter: () => {
-          gsap.to('body', {
-            backgroundColor: color,
-            duration: 0.6,
-            ease: 'power2.out',
-          });
-        },
-        onEnterBack: () => {
-          gsap.to('body', {
-            backgroundColor: color,
-            duration: 0.6,
-            ease: 'power2.out',
-          });
-        },
-      });
-      triggersRef.current.push(trigger);
-    });
-
-    return () => {
-      triggersRef.current.forEach((t) => t.kill());
-      triggersRef.current = [];
-    };
-  }, [isLoading]);
 
   return (
     <>
@@ -147,34 +116,9 @@ function App() {
         </div>
       </div>
 
-      <div ref={mainRef} className="relative opacity-1">
-        {/* Hero Section */}
-        <div id="hero-section">
-          <Hero />
-        </div>
-
-        {/* About Section */}
-        <About />
-
-        {/* Exhibitions Section */}
-        <Exhibitions />
-
-        {/* Collections Section */}
-        <Collections />
-
-        {/* Testimonials Section */}
-        <div id="testimonials-section">
-          <Testimonials />
-        </div>
-
-        {/* Visit Section */}
-        <Visit />
-
-        {/* Footer */}
-        <div id="footer-section">
-          <Footer />
-        </div>
-      </div>
+      <ErrorBoundary name="Application Root" fallback={<div className="min-h-screen bg-[#050505] flex items-center justify-center text-white/20 museo-label uppercase tracking-widest text-xs px-8 text-center">A critical error occurred. Please refresh the page or try a different browser.</div>}>
+        <AppContent />
+      </ErrorBoundary>
     </>
   );
 }

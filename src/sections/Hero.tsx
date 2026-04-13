@@ -3,9 +3,10 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { heroConfig } from '../config';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { useGLTF, OrbitControls, Center } from '@react-three/drei';
+import { useGLTF, OrbitControls, Center, Html } from '@react-three/drei';
 import * as THREE from 'three';
-// import LightRays from '../components/LightRays';
+import ErrorBoundary from '../components/ErrorBoundary';
+import LightRays from '../components/LightRays';
 
 const HeroModel = ({ url, rotationRef }: { url: string; rotationRef: React.MutableRefObject<number> }) => {
   const { scene } = useGLTF(url);
@@ -111,8 +112,6 @@ const Hero = () => {
       ref={sectionRef}
       className="relative h-screen w-full overflow-hidden bg-[#050505]"
     >
-      {/* Background Light Rays disabled for GPU stability */}
-      {/* 
       <div className="absolute inset-0 z-0 pointer-events-none">
         <LightRays
           raysOrigin="top-center"
@@ -129,7 +128,6 @@ const Hero = () => {
           distortion={0}
         />
       </div>
-      */}
       
       {/* Dark overlay for contrast */}
       <div className="absolute inset-0 bg-black/40 pointer-events-none z-[1]" />
@@ -185,22 +183,35 @@ const Hero = () => {
 
           {/* Oversized absolute canvas to allow the 3D model to render outside the original box without masking cuts */}
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[150%] h-[150%] cursor-grab active:cursor-grabbing pointer-events-auto">
-            <Suspense fallback={<div className="absolute inset-0 flex flex-col items-center justify-center text-white/30 text-[10px] museo-label tracking-widest uppercase"><span>Initialising 3D Scene...</span></div>}>
-              <Canvas 
-                camera={{ position: [0, 0, 5], fov: 45 }} 
-                gl={{ 
-                  alpha: true, 
-                  antialias: false, 
-                  powerPreference: 'high-performance',
-                  stencil: false,
-                  depth: true
-                }}
-              >
-                <ambientLight intensity={1} />
-                <HeroModel url="/models/teddy.glb" rotationRef={modelRotationRef} />
-                <OrbitControls enableZoom={false} enablePan={false} maxPolarAngle={Math.PI / 2 + 0.2} minPolarAngle={Math.PI / 2 - 0.2} />
-              </Canvas>
-            </Suspense>
+            <ErrorBoundary 
+              name="Hero Character"
+              fallback={
+                <div className="w-full h-full flex items-center justify-center">
+                  <img 
+                    src={heroConfig.heroImage} 
+                    alt={heroConfig.heroImageAlt} 
+                    className="w-1/2 h-auto opacity-80"
+                  />
+                </div>
+              }
+            >
+                <Canvas 
+                  camera={{ position: [0, 0, 5], fov: 45 }} 
+                  gl={{ 
+                    alpha: true, 
+                    antialias: false, 
+                    powerPreference: 'high-performance',
+                    stencil: false,
+                    depth: true
+                  }}
+                >
+                  <ambientLight intensity={1} />
+                  <Suspense fallback={<Html center className="text-white/30 text-[10px] museo-label tracking-widest uppercase whitespace-nowrap">Initialising 3D Scene...</Html>}>
+                    <HeroModel url="/models/teddy.glb" rotationRef={modelRotationRef} />
+                  </Suspense>
+                  <OrbitControls enableZoom={false} enablePan={false} maxPolarAngle={Math.PI / 2 + 0.2} minPolarAngle={Math.PI / 2 - 0.2} />
+                </Canvas>
+            </ErrorBoundary>
           </div>
         </div>
 
