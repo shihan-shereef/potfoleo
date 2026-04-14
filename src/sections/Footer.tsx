@@ -24,7 +24,7 @@ const Footer = () => {
           <CurvedLoop 
             marqueeText={footerConfig.marqueeText}
             speed={2}
-            curveAmount={200}
+            curveAmount={0}
             interactive={true}
             className="museo-headline text-[8vw] fill-white/90"
           />

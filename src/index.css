@@ -46,6 +46,10 @@
   html {
     scroll-behavior: auto;
   }
+
+  html.dark {
+    color-scheme: dark;
+  }
   
   html.lenis, html.lenis body {
     height: auto;

@@ -3,23 +3,22 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { aboutConfig } from '../config';
 import { Canvas } from '@react-three/fiber';
-import { OrbitControls, useAnimations, useGLTF, useFBX, useTexture, Stage, Center, Html } from '@react-three/drei';
+import { OrbitControls, useAnimations, useGLTF, Stage, Center, Html } from '@react-three/drei';
 import * as THREE from 'three';
 import ErrorBoundary from '../components/ErrorBoundary';
 
-// Preload primary models
-useGLTF.preload('/models/breakdance/model.glb');
-// FBX animations and textures are loaded in component
+// Preload primary model
+useGLTF.preload('/models/easteregg.glb');
 
-const BreakdanceModel = ({ onPointerDown }: { onPointerDown?: () => void }) => {
-  const { scene, animations } = useGLTF('/models/breakdance/model.glb');
+const EasterEggModel = ({ onPointerDown }: { onPointerDown?: () => void }) => {
+  const { scene, animations } = useGLTF('/models/easteregg.glb');
   const clonedScene = useMemo(() => scene.clone(true), [scene]);
   const groupRef = useRef<THREE.Group>(null);
   const { actions } = useAnimations(animations, groupRef);
 
   useEffect(() => {
     if (actions && Object.keys(actions).length > 0) {
-      const animName = Object.keys(actions).find(n => n.toLowerCase().includes('idle')) || Object.keys(actions).find(n => n.toLowerCase().includes('dance')) || Object.keys(actions)[0];
+      const animName = Object.keys(actions)[0];
       actions[animName]?.reset().fadeIn(0.5).play();
     }
   }, [actions]);
@@ -34,41 +33,6 @@ const BreakdanceModel = ({ onPointerDown }: { onPointerDown?: () => void }) => {
   );
 };
 
-const ThrillerModel = ({ onPointerDown }: { onPointerDown?: () => void }) => {
-  const fbx = useFBX('/models/thriller.fbx');
-  const texture = useTexture('/models/thriller_texture.png');
-  const groupRef = useRef<THREE.Group>(null);
-  const { actions } = useAnimations(fbx.animations, groupRef);
-
-  useEffect(() => {
-    fbx.traverse((child) => {
-      if ((child as THREE.Mesh).isMesh) {
-        (child as THREE.Mesh).material = new THREE.MeshStandardMaterial({
-          map: texture,
-          roughness: 0.6,
-          metalness: 0,
-        });
-      }
-    });
-  }, [fbx, texture]);
-
-  useEffect(() => {
-    if (actions && Object.keys(actions).length > 0) {
-      const animName = Object.keys(actions).find(n => n.toLowerCase().includes('mixamo.com')) || Object.keys(actions)[0];
-      actions[animName]?.reset().fadeIn(0.5).play();
-    }
-  }, [actions]);
-
-  return (
-    <primitive 
-      object={fbx} 
-      ref={groupRef} 
-      scale={0.01} 
-      onPointerDown={onPointerDown} 
-    />
-  );
-};
-
 gsap.registerPlugin(ScrollTrigger);
 
 const About = () => {
@@ -77,40 +41,22 @@ const About = () => {
   const galleryRef = useRef<HTMLDivElement>(null);
   const statsRef = useRef<HTMLDivElement>(null);
   const triggersRef = useRef<ScrollTrigger[]>([]);
-  const [tapCount, setTapCount] = useState(0);
+  const [tapCount, setTapCount] = useState(1);
   const [showGlow, setShowGlow] = useState(false);
-  const [modelType, setModelType] = useState<'breakdance' | 'thriller'>('breakdance');
-  const videoRef = useRef<HTMLVideoElement>(null);
 
   const playWow = () => {
     setShowGlow(true);
     setTimeout(() => setShowGlow(false), 800);
     
-    // Toggle model
-    setModelType(prev => prev === 'breakdance' ? 'thriller' : 'breakdance');
-
-    if (tapCount % 4 === 0) {
+    // Play voice every 1, 4, 7, 10
+    if (tapCount % 3 === 1) {
       const audio = new Audio('/audio/wow.mp3');
       audio.play().catch(err => console.error("Audio playback failed:", err));
     }
     setTapCount(prev => prev + 1);
   };
 
-  const toggleModel = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    playWow();
-  };
 
-  useEffect(() => {
-    if (videoRef.current) {
-      if (modelType === 'thriller') {
-        videoRef.current.play().catch(e => console.log("Video play failed:", e));
-      } else {
-        videoRef.current.pause();
-        videoRef.current.currentTime = 0;
-      }
-    }
-  }, [modelType]);
 
   if (!aboutConfig.headline) return null;
 
@@ -257,29 +203,19 @@ const About = () => {
         </div>
       )}
 
-      {/* Side-by-side Layout: 3D Character and Description */}
+      {/* Side-by-side Layout: Avatar and Description */}
       <div className="relative z-10 max-w-7xl mx-auto px-8 lg:px-16 pt-0 pb-12 bg-[#050505]">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-16 items-center">
           <div 
             className="md:col-span-5 h-[350px] md:h-[500px] relative overflow-hidden rounded-xl cursor-grab active:cursor-grabbing active:scale-[0.98] transition-transform bg-black/20"
           >
-            {/* Background Video for Thriller */}
-            <video
-              ref={videoRef}
-              src="/models/thriller_song.mp4"
-              loop
-              muted
-              playsInline
-              className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 z-0 ${modelType === 'thriller' ? 'opacity-60' : 'opacity-0'}`}
-            />
-
             <div className="absolute inset-0 z-10 w-full h-full">
               <ErrorBoundary
                 name="About Avatar"
                 fallback={
                   <div className="w-full h-full flex items-center justify-center p-8">
                     <img 
-                      src={aboutConfig.galleryImages[0].src} 
+                      src={aboutConfig.galleryImages[0]?.src || '/images/about-fallback.jpg'} 
                       alt="Artist Avatar Placeholder"
                       className="w-full h-full object-cover rounded-xl opacity-60 grayscale"
                     />
@@ -301,12 +237,8 @@ const About = () => {
                   <Suspense fallback={<Html center className="text-white/30 text-[10px] museo-label uppercase tracking-widest whitespace-nowrap">Preparing Avatar...</Html>}>
                     <Stage environment="city" intensity={0.6} adjustCamera={1.2} shadows={{ type: 'contact', opacity: 0.5, blur: 3 }}>
                       <group position={[0, -1, 0]}>
-                        <Center scale={modelType === 'thriller' ? 0.35 : 0.4}>
-                          {modelType === 'breakdance' ? (
-                            <BreakdanceModel onPointerDown={playWow} />
-                          ) : (
-                            <ThrillerModel onPointerDown={playWow} />
-                          )}
+                        <Center scale={0.4}>
+                           <EasterEggModel onPointerDown={playWow} />
                         </Center>
                       </group>
                     </Stage>
@@ -326,18 +258,6 @@ const About = () => {
             
             {/* Dynamic Interactive Glow */}
             <div className={`absolute inset-0 pointer-events-none transition-opacity duration-700 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.15)_0%,transparent_70%)] ${showGlow ? 'opacity-100 scale-110' : 'opacity-0 scale-100'} transition-all`} />
-            
-            {/* Interaction Hint & Manual Toggle */}
-            <div className="absolute top-6 right-8 flex flex-col items-end gap-3 z-30">
-              <p className="museo-label text-white/30 text-[9px] tracking-[0.2em] uppercase">Interaction</p>
-              <button 
-                onClick={toggleModel}
-                className="group flex items-center gap-3 bg-white/5 hover:bg-white/10 border border-white/10 rounded-full py-2 px-4 transition-all active:scale-95"
-              >
-                <div className="w-2 h-2 rounded-full bg-white animate-pulse" />
-                <span className="museo-label text-white text-[10px] uppercase tracking-wider">Switch Character</span>
-              </button>
-            </div>
           </div>
 
           <div className="md:col-span-7 md:pl-8">

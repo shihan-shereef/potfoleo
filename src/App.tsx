@@ -63,14 +63,18 @@ function App() {
   }, []);
 
   useEffect(() => {
+    if (!loaderRef.current) return;
+
+    let timer: ReturnType<typeof setTimeout> | null = null;
+
     // Initial Page Reveal Animation
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({
-        onComplete: () => setIsLoading(false)
+        onComplete: () => setIsLoading(false),
       });
 
       // Safety Valve: Force reveal after 4 seconds regardless of animation state
-      const timer = setTimeout(() => {
+      timer = setTimeout(() => {
         setIsLoading(false);
       }, 4000);
 
@@ -91,30 +95,42 @@ function App() {
         duration: 1.2,
         ease: 'expo.inOut',
         delay: 0.5,
-        onComplete: () => clearTimeout(timer)
+        onComplete: () => {
+          if (timer) {
+            clearTimeout(timer);
+            timer = null;
+          }
+        },
       });
     });
 
-    return () => ctx.revert();
+    return () => {
+      if (timer) {
+        clearTimeout(timer);
+      }
+      ctx.revert();
+    };
   }, []);
 
   return (
     <>
       {/* Premium Loader */}
-      <div 
-        ref={loaderRef}
-        className="fixed inset-0 z-[100] bg-[#050505] flex flex-col items-center justify-center pointer-events-none"
-      >
-        <div className="overflow-hidden mb-4">
-          <div className="loader-text translate-y-full opacity-0 flex items-baseline gap-2">
-             <span className="museo-headline text-white text-4xl">{heroConfig.brandLeft}</span>
-             <span className="museo-headline text-white/50 text-xl">{heroConfig.brandRight}</span>
+      {isLoading && (
+        <div
+          ref={loaderRef}
+          className="fixed inset-0 z-[100] bg-[#050505] flex flex-col items-center justify-center pointer-events-none"
+        >
+          <div className="overflow-hidden mb-4">
+            <div className="loader-text translate-y-full opacity-0 flex items-baseline gap-2">
+              <span className="museo-headline text-white text-4xl">{heroConfig.brandLeft}</span>
+              <span className="museo-headline text-white/50 text-xl">{heroConfig.brandRight}</span>
+            </div>
+          </div>
+          <div className="w-48 h-[1px] bg-white/10 relative">
+            <div className="loader-bar absolute inset-0 bg-white scale-x-0 origin-left" />
           </div>
         </div>
-        <div className="w-48 h-[1px] bg-white/10 relative">
-          <div className="loader-bar absolute inset-0 bg-white scale-x-0 origin-left" />
-        </div>
-      </div>
+      )}
 
       <ErrorBoundary name="Application Root" fallback={<div className="min-h-screen bg-[#050505] flex items-center justify-center text-white/20 museo-label uppercase tracking-widest text-xs px-8 text-center">A critical error occurred. Please refresh the page or try a different browser.</div>}>
         <AppContent />

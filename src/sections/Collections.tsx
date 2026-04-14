@@ -86,14 +86,14 @@ const Collections = () => {
     <section
       id="collections"
       ref={sectionRef}
-      className="relative w-full bg-[#050505] pb-32"
+      className="relative w-full bg-white pb-32"
     >
       {/* Section Header */}
       <div ref={headerRef} className="max-w-7xl mx-auto pt-32 pb-12 px-8 lg:px-16">
-        <p className="reveal-header museo-label text-white/40 mb-4">
+        <p className="reveal-header museo-label text-black/40 mb-4">
           {collectionsConfig.label}
         </p>
-        <h2 className="reveal-header museo-headline text-white text-4xl md:text-5xl lg:text-7xl">
+        <h2 className="reveal-header museo-headline text-black text-4xl md:text-5xl lg:text-7xl">
           {collectionsConfig.headline}
         </h2>
       </div>
@@ -106,7 +106,7 @@ const Collections = () => {
             ref={(el) => {
               if (el) cardsRef.current[index] = el;
             }}
-            className="sticky top-0 w-full h-screen overflow-hidden flex items-center justify-center bg-[#050505]"
+            className="sticky top-0 w-full h-screen overflow-hidden flex items-center justify-center bg-white"
             style={{ zIndex: index + 1 }}
           >
             <div className="card-inner w-full h-full flex items-center will-change-transform">
@@ -129,13 +129,13 @@ const Collections = () => {
 
                   {/* Text — 5 cols */}
                   <div className="lg:col-span-5" style={{ direction: 'ltr' }}>
-                    <p className="coll-text-el museo-label text-white/30 mb-4 block">
+                    <p className="coll-text-el museo-label text-black/40 mb-4 block">
                       {item.year}
                     </p>
-                    <h3 className="coll-text-el museo-headline text-white text-3xl md:text-5xl mb-6">
+                    <h3 className="coll-text-el museo-headline text-black text-3xl md:text-5xl mb-6">
                       {item.title}
                     </h3>
-                    <p className="coll-text-el museo-body text-white/60 mb-8 max-w-md text-base lg:text-lg leading-relaxed">
+                    <p className="coll-text-el museo-body text-black/60 mb-8 max-w-md text-base lg:text-lg leading-relaxed">
                       {item.description}
                     </p>
                     {collectionsConfig.ctaText && (
@@ -144,7 +144,7 @@ const Collections = () => {
                         target="_blank"
                         rel="noopener noreferrer"
                         data-cursor="hover"
-                        className="coll-text-el inline-flex items-center gap-3 museo-label text-white border-b border-white/20 pb-2 hover:border-white transition-all duration-300 no-underline"
+                        className="coll-text-el inline-flex items-center gap-3 museo-label bg-black text-white px-6 py-3 rounded-full hover:bg-black/80 transition-all duration-300 no-underline mt-4"
                       >
                         {collectionsConfig.ctaText}
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
