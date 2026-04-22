@@ -44,7 +44,7 @@ const contactSchema = z.object({
     .string()
     .min(10, 'Message must be at least 10 characters')
     .max(5000, 'Message must be 5000 characters or fewer'),
-  recaptchaToken: z.string().min(1, 'reCAPTCHA token is missing'),
+  recaptchaToken: z.string().optional().or(z.literal('')),
 });
 
 // ─────────────────────────────────────────────
